@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h3>Applicant profile</h3>
+  <form method="post" action="/settings/profile">
+    <div class="grid">
+      <div><label>First name</label><input name="first_name" value="{{ profile.first_name }}"></div>
+      <div><label>Last name</label><input name="last_name" value="{{ profile.last_name }}"></div>
+      <div><label>E-mail</label><input name="email" value="{{ profile.email }}"></div>
+      <div><label>Phone</label><input name="phone" value="{{ profile.phone }}"></div>
+    </div>
+    <label>Introduction (inserted as {intro})</label>
+    <textarea name="intro" style="font-family:inherit">{{ profile.intro }}</textarea>
+    <label>Message template — placeholders: {agency} {kind} {address} {price} {intro} {first_name} {last_name} {email} {phone}</label>
+    <textarea name="message_template" style="font-family:inherit;min-height:200px">{{ profile.message_template }}</textarea>
+    <p><button class="primary">Save profile</button></p>
+  </form>
+</div>
+
+<div class="card">
+  <h3>Search criteria &amp; scoring</h3>
+  <p class="muted">Score = price·w + location·w + size·w (0–100). Price scores 100 at/below <code>ideal_price</code>, 0 at <code>approval_price</code>.
+  Neighbourhood names are CBS "buurt" names (as used by PDOK/Pararius).</p>
+  <form method="post" action="/settings/criteria">
+    <textarea name="value" style="min-height:420px">{{ criteria }}</textarea>
+    <p><button class="primary">Save criteria</button></p>
+  </form>
+</div>
+
+<div class="card">
+  <h3>Automation</h3>
+  <p class="muted">Listings scoring ≥ <code>auto_apply_min_score</code> on an automatic source, in a preferred neighbourhood, with no open questions,
+  are applied to straight away (max <code>max_auto_applies_per_day</code>). Everything ≥ <code>notify_min_score</code> is sent to Telegram.</p>
+  <form method="post" action="/settings/automation">
+    <textarea name="value" style="min-height:220px">{{ automation }}</textarea>
+    <p><button class="primary">Save automation</button></p>
+  </form>
+</div>
+{% endblock %}

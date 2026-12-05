@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Auto-apply{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<nav>
+  <span class="brand">🏠 Auto-apply</span>
+  <a href="/">Dashboard</a>
+  <a href="/listings">Listings</a>
+  <a href="/applications">Applications</a>
+  <a href="/accounts">Accounts</a>
+  <a href="/settings">Settings</a>
+</nav>
+<main>
+  {% if cfg.dry_run %}
+  <div class="banner warn">🧪 <b>Dry run</b>: nothing is submitted to any website. Set <code>DRY_RUN=false</code> in <code>.env</code> to go live.</div>
+  {% endif %}
+  {% if flash %}<div class="banner info">{{ flash }}</div>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

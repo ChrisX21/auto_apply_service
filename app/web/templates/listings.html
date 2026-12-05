@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <form class="filters" method="get">
+    <div><label>Show</label>
+      <select name="decision">
+        {% for v, t in [("matches","Matches"),("","Everything"),("auto_apply","Auto-applied"),("ask_approval","Asked approval"),("manual_apply","Manual apply"),("low_score","Low score"),("rejected","Rejected"),("closed","Closed"),("duplicate","Duplicates")] %}
+        <option value="{{ v }}" {% if decision == v %}selected{% endif %}>{{ t }}</option>
+        {% endfor %}
+      </select></div>
+    <div><label>Source</label>
+      <select name="source"><option value="">All</option>
+        {% for name, src in sources.items() %}<option value="{{ name }}" {% if source == name %}selected{% endif %}>{{ src.label }}</option>{% endfor %}
+      </select></div>
+    <div><label>Search</label><input name="q" value="{{ q }}" placeholder="street or neighbourhood"></div>
+    <div><button class="primary">Filter</button></div>
+  </form>
+</div>
+<div class="card table-wrap">
+  <table>
+    <tr><th>Score</th><th>Address</th><th>Neighbourhood</th><th>Rent</th><th>m²</th><th>Type</th><th>Source</th><th>Decision</th><th>First seen</th></tr>
+    {% for l in rows %}
+    <tr>
+      <td>{{ "%.0f"|format(l.score or 0) }}</td>
+      <td><a href="/listings/{{ l.id }}">{{ l.address }}</a></td>
+      <td>{{ l.neighbourhood or "" }}</td>
+      <td>{% if l.price_total %}€{{ "%.0f"|format(l.price_total) }}{% endif %}</td>
+      <td>{% if l.size_m2 %}{{ "%.0f"|format(l.size_m2) }}{% endif %}</td>
+      <td>{{ l.kind or "" }}</td>
+      <td>{{ sources[l.source].label if l.source in sources else l.source }}</td>
+      <td><span class="badge b-{{ l.decision }}">{{ l.decision }}</span>
+          {% if l.decision_reasons %}<br><span class="muted">{{ l.decision_reasons|join("; ") }}</span>{% endif %}</td>
+      <td class="muted" style="white-space:nowrap">{{ l.first_seen.strftime("%d %b %H:%M") }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="9" class="muted">No listings yet.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

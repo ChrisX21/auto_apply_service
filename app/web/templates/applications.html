@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card table-wrap">
+  <table>
+    <tr><th>When</th><th>Listing</th><th>Source</th><th>Status</th><th>Trigger</th><th>Error</th><th></th></tr>
+    {% for a, l in rows %}
+    <tr>
+      <td class="muted" style="white-space:nowrap">{{ a.created_at.strftime("%d %b %H:%M") }}</td>
+      <td><a href="/listings/{{ l.id }}">{{ l.address }}</a></td>
+      <td>{{ sources[l.source].label }}</td>
+      <td><span class="badge b-{{ a.status }}">{{ a.status }}</span></td>
+      <td class="muted">{{ a.reason or "" }}</td>
+      <td class="muted">{{ a.error or "" }}</td>
+      <td>
+        {% if a.status in ("pending_approval", "failed", "dry_run") and sources[l.source].can_auto_apply %}
+        <form class="inline" method="post" action="/applications/{{ a.id }}/approve"><input type="hidden" name="next" value="/applications"><button>{{ "Retry" if a.status != "pending_approval" else "Apply" }}</button></form>
+        {% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7" class="muted">No applications yet.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

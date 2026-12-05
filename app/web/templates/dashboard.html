@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="grid">
+  <div class="card stat"><b>{{ stats.new_24h }}</b><span>new listings (24h)</span></div>
+  <div class="card stat"><b>{{ stats.matches_24h }}</b><span>matches (24h)</span></div>
+  <div class="card stat"><b>{{ stats.applied_total }}</b><span>applications sent</span></div>
+  <div class="card stat"><b>{{ stats.total }}</b><span>listings tracked</span></div>
+</div>
+
+<div class="card">
+  <h3>Waiting for you</h3>
+  {% if pending %}
+  <div class="table-wrap"><table>
+    <tr><th>Score</th><th>Listing</th><th>Rent</th><th>Status</th><th></th></tr>
+    {% for a, l in pending %}
+    <tr>
+      <td>{{ "%.0f"|format(l.score or 0) }}</td>
+      <td><a href="/listings/{{ l.id }}">{{ l.address }}</a><br><span class="muted">{{ l.neighbourhood or "" }} · {{ sources[l.source].label }}</span></td>
+      <td>{% if l.price_total %}€{{ "%.0f"|format(l.price_total) }}{% endif %}</td>
+      <td><span class="badge b-{{ a.status }}">{{ a.status }}</span></td>
+      <td>
+        {% if a.status == "pending_approval" %}
+        <form class="inline" method="post" action="/applications/{{ a.id }}/approve"><input type="hidden" name="next" value="/"><button class="primary">Apply</button></form>
+        {% else %}
+        <a class="btn" href="{{ l.url }}" target="_blank">Open</a>
+        <form class="inline" method="post" action="/applications/{{ a.id }}/done"><input type="hidden" name="next" value="/"><button>I applied</button></form>
+        {% endif %}
+        <form class="inline" method="post" action="/applications/{{ a.id }}/skip"><input type="hidden" name="next" value="/"><button>Skip</button></form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<p class="muted">Nothing pending.</p>{% endif %}
+</div>
+
+<div class="card">
+  <h3>Sources</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Source</th><th>Applying</th><th>Last seen data</th><th>Next run</th><th></th></tr>
+    {% for name, src in sources.items() %}
+    <tr>
+      <td>{{ src.label }}</td>
+      <td>{% if src.can_auto_apply %}automatic{% else %}<span class="muted">manual (notify)</span>{% endif %}</td>
+      <td class="muted">{{ last_run[name].strftime("%d %b %H:%M") if last_run[name] else "never" }}</td>
+      <td class="muted">{{ jobs.get("scrape:" ~ name).strftime("%H:%M:%S") if jobs.get("scrape:" ~ name) else "disabled" }}</td>
+      <td><form class="inline" method="post" action="/run/{{ name }}"><button>Run now</button></form></td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  <p>
+    <form class="inline" method="post" action="/report"><button>Send report now</button></form>
+    <form class="inline" method="post" action="/telegram/test"><button>Test Telegram</button></form>
+  </p>
+</div>
+
+<div class="card">
+  <h3>Activity</h3>
+  <div class="table-wrap"><table>
+    {% for e in events %}
+    <tr><td class="muted" style="white-space:nowrap">{{ e.ts.strftime("%d %b %H:%M") }}</td>
+        <td><span class="badge b-{{ e.level }}">{{ e.source or "" }}</span></td><td>{{ e.message }}</td></tr>
+    {% endfor %}
+  </table></div>
+</div>
+{% endblock %}

@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta name="csrf-token" content="TEST">
+		<meta charset="UTF-8">
+		<title>
+					</title>
+		<meta content="width=device-width, initial-scale=1.0" name="viewport">
+		<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+		<link rel="shortcut icon" href="https://login.hmsystems.nl/upload/sites/20241023185443000.png"/>
+		<link rel="stylesheet" href="/content/templateA/css/templateA.css">
+		<script>
+		window.templateMessages = {
+			offer: {
+				reaction: {
+					close: 'Sluiten'
+				},
+				schedule: {
+					error_no_option_selected: 'Selecteer een bezichtigingsoptie'
+				}
+			}
+		}
+		</script>
+		<script src="/content/templateA/js/templateA.min.js"></script>
+		<script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+		<script src="https://tiles.locationiq.com/v3/libs/maplibre-gl/1.15.2/maplibre-gl.js"></script>
+		<link href="https://tiles.locationiq.com/v3/libs/maplibre-gl/1.15.2/maplibre-gl.css" rel="stylesheet"/>
+		<script src="https://tiles.locationiq.com/v3/js/liq-styles-ctrl-libre-gl.js?v=0.1.8"></script>
+
+		<link href="https://tiles.locationiq.com/v3/css/liq-styles-ctrl-libre-gl.css?v=0.1.8" rel="stylesheet"/>
+		<style>:root
+		{
+			--hms-body-color: #202428;
+			--hms-link-color: #ba162f;
+			--hms-hero-image: url('https://hmsystems-nl.s3.eu-central-1.amazonaws.com/site/page/20230623125428000.jpg');
+            --hms-logo-light: url('https://login.hmsystems.nl/upload/sites/20250110115127000.svg');
+            --hms-logo-dark: url('https://login.hmsystems.nl/upload/sites/20250110115127728.svg');
+            --hms-logo-small: url('https://login.hmsystems.nl/upload/sites/20250110115231000.svg');
+		}
+	</style>
+        
+        <meta name="description" content="Bekijk ons recente huuraanbod in Maastricht aan particuliere kamers, studio`s, appartementen en woningen in het centrum, Binnenstad, Sint Pieter, Randwyck, Amby, Heer, Scharn, Ceramique, Jekerkwartier, Limmel, goedkoop en meer. Verhuis binnenkort naar jouw ideale kamer!"/>
+<meta name="title" content="Woonmanagement Maastricht  - Woningaanbod"/>
+</head>
+<body class="offers">
+ 	<section id="header">
+	<header>
+    <div class="content">
+        <div class="navbar-menu-toggler">
+            <div class="bars"></div>
+        </div>
+        <a class="logo" href="/"></a>
+        <nav>
+            <ul>
+                                                    <li><a href="/nl/Woonaanbod">Woonaanbod</a></li>
+                                                        <li><a href="/nl/diensten">Diensten</a></li>
+                                                        <li><a href="/nl/wonen-in-maastricht">Wonen in Maastricht</a></li>
+                                                        <li><a href="/nl/contact">Contact</a></li>
+                                                        <li><a href="/nl/faq">FAQ</a></li>
+                                                                         <li><a href="/en" class="language"><span class="flag en"></span><span class="language-text">English</span></a></li>
+                            </ul>
+        </nav>
+        
+                    <a class="hms-user" data-bs-toggle="modal" data-bs-target="#login"></a>
+            
+            <a class="nav-signin" data-bs-toggle="modal" data-bs-target="#login">Inloggen</a>
+            <a class="nav-register" href="https://wmm.nl/nl/signup">Registreren</a>
+            </div>
+</header>
+	</section>
+
+	
+	<main>
+		<section class="offers-grid">
+			<div class="content">
+				<div class="heading">
+					    <h2>Woonaanbod</h2>
+					<div>
+												<div id="show-map" class="show-map btn btn-square">
+							<i class="hms-map"></i>
+						</div>
+						<div id="show-grid" class="show-grid btn btn-square">
+							<i class="hms-grid"></i>
+						</div>
+					</div>
+				</div>
+				<div class="offer-arrange">
+					<div class="counter">
+						  7 Objecten 					</div>
+					<div class="arrange">
+                        <span>Sorteren op:</span>
+						<form method="GET">
+							<select name="sortType" aria-label="Sorteren op" onchange="this.form.submit()">
+                                <option  selected  value="dateDesc" selected="">Nieuwste bovenaan</option>
+                                <option   value="dateAsc">Oudste bovenaan</option>
+                                <option   value="priceAsc">Prijs oplopend</option>
+                                <option   value="priceDesc">Prijs aflopend</option>
+                                <option   value="surfaceAsc">Oppervlakte oplopend</option>
+                                <option   value="surfaceDesc">Oppervlakte aflopend</option>
+                                <option   value="availabilityAsc">Snelst beschikbaar</option>
+							</select>
+						</form>
+					</div>
+				</div>
+				<div class="items">
+											<a href="https://wmm.nl/nl/Woonaanbod/maastricht/akerstraat-11/9106" class="item">
+							<div class="img">
+								<img src="https://cdn.hmsystems.nl/residence/m/2018071662481.png" alt=""/>
+                                								<div class="price">
+                                    € 759,44
+                                    <span>
+                                        / maand (incl.)
+                                    </span>
+                                </div>
+
+							</div>
+
+							<div class="street">
+								Akerstraat
+								11
+							</div>
+							<div class="place">Maastricht</div>
+							<div class="bottom">
+								<div>
+									<i class="hms-size"></i>
+									21
+									m²</div>
+								<div>
+									<i class="hms-bedroom"></i>
+									1</div>
+								<div>
+									<i class="hms-room"></i>
+									Kamer</div>
+								<div>
+									<i class="hms-calendar"></i>
+                                                                              04-01-2027
+                                    								</div>
+							</div>
+						</a>
+											<a href="https://wmm.nl/nl/Woonaanbod/maastricht/orleansstraat-51/7782" class="item">
+							<div class="img">
+								<img src="https://cdn.hmsystems.nl/residence/m/2023080809403964d20d9723d17.jpg" alt=""/>
+                                								<div class="price">
+                                    € 853,03
+                                    <span>
+                                        / maand (incl.)
+                                    </span>
+                                </div>
+
+							</div>
+
+							<div class="street">
+								Orleansstraat
+								51
+							</div>
+							<div class="place">Maastricht</div>
+							<div class="bottom">
+								<div>
+									<i class="hms-size"></i>
+									32
+									m²</div>
+								<div>
+									<i class="hms-bedroom"></i>
+									1</div>
+								<div>
+									<i class="hms-room"></i>
+									Studio</div>
+								<div>
+									<i class="hms-calendar"></i>
+                                                                              04-01-2027
+                                    								</div>
+							</div>
+						</a>
+											<a href="https://wmm.nl/nl/Woonaanbod/maastricht/tongerseweg-15/7971" class="item">
+							<div class="img">
+								<img src="https://cdn.hmsystems.nl/residence/m/2021090316940.jpg" alt=""/>
+                                								<div class="price">
+                                    € 1.432,01
+                                    <span>
+                                        / maand (excl.)
+                                    </span>
+                                </div>
+
+							</div>
+
+							<div class="street">
+								Tongerseweg
+								15
+							</div>
+							<div class="place">Maastricht</div>
+							<div class="bottom">
+								<div>
+									<i class="hms-size"></i>
+									69
+									m²</div>
+								<div>
+									<i class="hms-bedroom"></i>
+									1</div>
+								<div>
+									<i class="hms-room"></i>
+									Appartement</div>
+								<div>
+									<i class="hms-calendar"></i>
+                                                                              15-12-2026
+                                    								</div>
+							</div>
+						</a>
+											<a href="https://wmm.nl/nl/Woonaanbod/maastricht/statensingel-201/8397" class="item">
+							<div class="img">
+								<img src="https://cdn.hmsystems.nl/residence/m/2023053017275064763216912f9.jpg" alt=""/>
+                                								<div class="price">
+                                    € 699,72
+                                    <span>
+                                        / maand (incl.)
+                                    </span>
+                                </div>
+
+							</div>
+
+							<div class="street">
+								Statensingel
+								201
+							</div>
+							<div class="place">Maastricht</div>
+							<div class="bottom">
+								<div>
+									<i class="hms-size"></i>
+									15
+									m²</div>
+								<div>
+									<i class="hms-bedroom"></i>
+									1</div>
+								<div>
+									<i class="hms-room"></i>
+									Kamer</div>
+								<div>
+									<i class="hms-calendar"></i>
+                                                                              04-01-2027
+                                    								</div>
+							</div>
+						</a>
+											<a href="https://wmm.nl/nl/Woonaanbod/maastricht/populierweg-51/8710" class="item">
+							<div class="img">
+								<img src="https://cdn.hmsystems.nl/residence/m/2020052949346.jpg" alt=""/>
+                                                                    <div class="badge">Verhuurd onder voorbehoud</div>
+                                								<div class="price">
+                                    € 694,47
+                                    <span>
+                                        / maand (incl.)
+                                    </span>
+                                </div>
+
+							</div>
+
+							<div class="street">
+								Populierweg
+								51
+							</div>
+							<div class="place">Maastricht</div>
+							<div class="bottom">
+								<div>
+									<i class="hms-size"></i>
+									20
+									m²</div>
+								<div>
+									<i class="hms-bedroom"></i>
+									1</div>
+								<div>
+									<i class="hms-room"></i>
+									Kamer</div>
+								<div>
+									<i class="hms-calendar"></i>
+                                                                              04-01-2027
+                                    								</div>
+							</div>
+						</a>
+											<a href="https://wmm.nl/nl/Woonaanbod/maastricht/brusselsestraat-150/9539" class="item">
+							<div class="img">
+								<img src="https://cdn.hmsystems.nl/residence/m/202605271502076a17076f3785e.jpeg" alt=""/>
+                                								<div class="price">
+                                    € 525,58
+                                    <span>
+                                        / maand (incl.)
+                                    </span>
+                                </div>
+
+							</div>
+
+							<div class="street">
+								Brusselsestraat
+								150
+							</div>
+							<div class="place">Maastricht</div>
+							<div class="bottom">
+								<div>
+									<i class="hms-size"></i>
+									19
+									m²</div>
+								<div>
+									<i class="hms-bedroom"></i>
+									1</div>
+								<div>
+									<i class="hms-room"></i>
+									Kamer</div>
+								<div>
+									<i class="hms-calendar"></i>
+                                                                              Per direct
+                                    								</div>
+							</div>
+						</a>
+											<a href="https://wmm.nl/nl/Woonaanbod/maastricht/theodoor-schaepkensstraat-29/7815" class="item">
+							<div class="img">
+								<img src="https://cdn.hmsystems.nl/residence/m/2017032916820.png" alt=""/>
+                                								<div class="price">
+                                    € 690,00
+                                    <span>
+                                        / maand (incl.)
+                                    </span>
+                                </div>
+
+							</div>
+
+							<div class="street">
+								Theodoor Schaepkensstraat
+								29
+							</div>
+							<div class="place">Maastricht</div>
+							<div class="bottom">
+								<div>
+									<i class="hms-size"></i>
+									13
+									m²</div>
+								<div>
+									<i class="hms-bedroom"></i>
+									1</div>
+								<div>
+									<i class="hms-room"></i>
+									Kamer</div>
+								<div>
+									<i class="hms-calendar"></i>
+                                                                              01-01-2027
+                                    								</div>
+							</div>
+						</a>
+									</div>
+			</div>
+		</section>
+		<section class="offers-map">
+			<div
+				class="change-style">
+								<div id="show-map" class="show-map btn btn-square">
+					<i class="hms-map"></i>
+				</div>
+				<div id="show-grid" class="show-grid btn btn-square">
+					<i class="hms-grid"></i>
+				</div>
+			</div>
+			<div id="map"></div>
+		</section>
+			</main>
+	<script>
+		// Functie om te controleren en klassen toe te voegen op basis van de paginabreedte
+    function checkPageWidth() {
+        if (window.innerWidth > 767) {
+            document.querySelector("body").classList.add("map-view");
+            var showMapButtons = document.querySelectorAll(".show-map");
+            showMapButtons.forEach(function(button) {
+                button.classList.add("active");
+            });
+        } else {
+            var showGridButtons = document.querySelectorAll(".show-grid");
+            showGridButtons.forEach(function(button) {
+                button.classList.add("active");
+            });
+        }
+    }
+
+    // Voer de functie uit bij het laden van de pagina
+    document.addEventListener("DOMContentLoaded", checkPageWidth);
+
+    document.querySelectorAll(".show-map").forEach(function(button) {
+        button.addEventListener("click", function() { // Voeg de class "map-view" toe aan <main>
+            document.querySelector("body").classList.add("map-view");
+            // Markeer de actieve knop
+            document.querySelectorAll(".show-map").forEach(function(button) {
+                button.classList.add("active");
+            });
+            document.querySelectorAll(".show-grid").forEach(function(button) {
+                button.classList.remove("active");
+            });
+
+        });
+    });
+
+    document.querySelectorAll(".show-grid").forEach(function(button) {
+        button.addEventListener("click", function() { // Verwijder de class "map-view" van <main>
+            document.querySelector("body").classList.remove("map-view");
+            // Markeer de actieve knop
+            document.querySelectorAll(".show-map").forEach(function(button) {
+                button.classList.remove("active");
+            });
+            document.querySelectorAll(".show-grid").forEach(function(button) {
+                button.classList.add("active");
+            });
+        });
+    });
+	</script>
+	<script>
+  document.addEventListener("DOMContentLoaded", function() {
+		const initMapButton = document.getElementById('show-map');
+
+		function initializeMap() {
+      locationiq.key = 'pk.ed5fb72f674bb94d49d166b1afcf8bfe';
+      var map = new maplibregl.Map({
+          container: 'map',
+          attributionControl: true,
+          style: locationiq.getLayer("Streets"),
+          zoom: 13,
+          center: [5.696174, 50.849233]
+      });
+
+        var geojson = {
+            features: [
+                                {
+                    geometry: {
+                        type: 'Point',
+                        coordinates: [5.7050993,50.8472927]
+                    },
+                    properties: {
+                        id: 'mk-9106',
+                        link: 'https://wmm.nl/nl/Woonaanbod/maastricht/akerstraat-11/9106',
+                        title: 'Akerstraat 11',
+                        type: 'Kamer',
+                        price: '€ 759,44 / maand (incl.)',
+                        image: 'https://cdn.hmsystems.nl/residence/m/2018071662481.png'
+                    }
+                },
+                                {
+                    geometry: {
+                        type: 'Point',
+                        coordinates: [5.6734047,50.8510926]
+                    },
+                    properties: {
+                        id: 'mk-7782',
+                        link: 'https://wmm.nl/nl/Woonaanbod/maastricht/orleansstraat-51/7782',
+                        title: 'Orleansstraat 51',
+                        type: 'Studio',
+                        price: '€ 853,03 / maand (incl.)',
+                        image: 'https://cdn.hmsystems.nl/residence/m/2023080809403964d20d9723d17.jpg'
+                    }
+                },
+                                {
+                    geometry: {
+                        type: 'Point',
+                        coordinates: [5.6825796,50.8447144]
+                    },
+                    properties: {
+                        id: 'mk-7971',
+                        link: 'https://wmm.nl/nl/Woonaanbod/maastricht/tongerseweg-15/7971',
+                        title: 'Tongerseweg 15',
+                        type: 'Appartement',
+                        price: '€ 1.432,01 / maand (excl.)',
+                        image: 'https://cdn.hmsystems.nl/residence/m/2021090316940.jpg'
+                    }
+                },
+                                {
+                    geometry: {
+                        type: 'Point',
+                        coordinates: [5.6783825,50.8501004]
+                    },
+                    properties: {
+                        id: 'mk-8397',
+                        link: 'https://wmm.nl/nl/Woonaanbod/maastricht/statensingel-201/8397',
+                        title: 'Statensingel 201',
+                        type: 'Kamer',
+                        price: '€ 699,72 / maand (incl.)',
+                        image: 'https://cdn.hmsystems.nl/residence/m/2023053017275064763216912f9.jpg'
+                    }
+                },
+                                {
+                    geometry: {
+                        type: 'Point',
+                        coordinates: [5.7063352,50.8657480]
+                    },
+                    properties: {
+                        id: 'mk-8710',
+                        link: 'https://wmm.nl/nl/Woonaanbod/maastricht/populierweg-51/8710',
+                        title: 'Populierweg 51',
+                        type: 'Kamer',
+                        price: '€ 694,47 / maand (incl.)',
+                        image: 'https://cdn.hmsystems.nl/residence/m/2020052949346.jpg'
+                    }
+                },
+                                {
+                    geometry: {
+                        type: 'Point',
+                        coordinates: [5.6786019,50.8496143]
+                    },
+                    properties: {
+                        id: 'mk-9539',
+                        link: 'https://wmm.nl/nl/Woonaanbod/maastricht/brusselsestraat-150/9539',
+                        title: 'Brusselsestraat 150',
+                        type: 'Kamer',
+                        price: '€ 525,58 / maand (incl.)',
+                        image: 'https://cdn.hmsystems.nl/residence/m/202605271502076a17076f3785e.jpeg'
+                    }
+                },
+                                {
+                    geometry: {
+                        type: 'Point',
+                        coordinates: [5.7019273,50.8519127]
+                    },
+                    properties: {
+                        id: 'mk-7815',
+                        link: 'https://wmm.nl/nl/Woonaanbod/maastricht/theodoor-schaepkensstraat-29/7815',
+                        title: 'Theodoor Schaepkensstraat 29',
+                        type: 'Kamer',
+                        price: '€ 690,00 / maand (incl.)',
+                        image: 'https://cdn.hmsystems.nl/residence/m/2017032916820.png'
+                    }
+                },
+                            ]
+        };
+
+
+      geojson.features.forEach(function(marker) {
+          var el = document.createElement('div');
+          el.className = 'marker';
+          el.id = marker.properties.id;
+
+          // make a marker for each feature and add to the map
+          new maplibregl.Marker(el)
+              .setLngLat(marker.geometry.coordinates)
+              .setPopup(new maplibregl.Popup({
+                      offset: 25
+                  }) // add popups
+                  .setHTML('<a href="' + marker.properties.link + '"><div class="img"><div class="price">' + marker.properties.price + '</div><img srcset="' + marker.properties.image + '?w=300&auto=compress,enhance&dpr=1 1x, ' + marker.properties.image + '?w=300&auto=compress,enhance&dpr=2 2x" src="' + marker.properties.image + '?w=300&auto=compress,enhance" loading="lazy" alt="" /></div><h3>' + marker.properties.title + '</h3><p>' + marker.properties.type + '</p></a>'))
+
+              .addTo(map);
+      });
+      }
+
+		// Initialize the map on page load
+		initializeMap();
+
+		// Add event listener to the button to re-initialize the map on click
+		initMapButton.addEventListener('click', initializeMap);
+	});
+
+	</script>
+
+
+	<footer id="footer">
+    <div class="content">
+        <div>
+            <div class="footer-group">
+                <div class="footer-header">
+                    <h4>Woonmanagement Maastricht B.V.</h4>
+                </div>
+                <ul>
+                                            <li><a href="/nl/avw">Algemene voorwaarden</a></li>
+                                                                    <li><a href="/nl/cookie-policy">Cookie policy</a></li>
+                                                                    <li><a href="/nl/aanbod">Woonaanbod</a></li>
+                                                                    <li><a href="/nl/privacy-policy">Privacy Policy</a></li>
+                                                                    <li><a href="/nl/contact">Contact</a></li>
+                                                                    <li><a href="/nl/faq">FAQ</a></li>
+                                                                    <li><a href="/nl/wonen-in-maastricht">Wonen in maastricht</a></li>
+                                                                    <li><a href="/nl/diensten">Diensten</a></li>
+                                                            </ul>
+            </div>
+        </div>
+        <div>
+            <div class="footer-group">
+                <div class="footer-header">
+                    <h4>Adres</h4>
+                </div>
+                <ul>
+                    <li>Alexander Battalaan 79</li>
+                    <li>6221 CC Maastricht</li>
+                </ul>
+            </div>
+            <div class="footer-group">
+                <div class="footer-header">
+                    <h4>Contact</h4>
+                </div>
+                <ul>
+                    <li>043-325.59.59</li>
+                    <li><a href="">E-mail: info@wmm.nl</a></li>
+                </ul>
+            </div>
+        </div>
+        <div>
+            <div class="footer-group">
+                <div class="footer-header">
+                    <h4>Openingstijden</h4>
+                </div>
+                <ul>
+                    <p>Maandag t/m vrijdag: 10:00 - 17:00<br />
+(uitsluitend op afspraak)<br />
+Weekenden &amp; feestdagen: gesloten</p>
+
+<p>Telefonisch bereikbaar:</p>
+
+<p>Maandag t/m vrijdag:&nbsp;10:00 - 11:00<br />
+Weekenden &amp; feestdagen:&nbsp;gesloten</p>
+
+                </ul>
+            </div>
+        </div>
+            </div>
+</footer>
+	<div class="modal fade login-modal" id="login" tabindex="-1">
+    <meta name="csrf-token" content="TEST">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-login-content">
+                <div class="close" data-bs-dismiss="modal">
+                    <i class="hms-close"></i>
+                </div>
+                <div class="title">
+                    Inloggen
+                </div>
+                <form id="loginForm" method="POST" action="https://wmm.nl/nl/login">
+                    <label>E-mailadres</label>
+                    <input name="email" id="email">
+                    <label id="emailError" class="error"></label>
+                    <label>Wachtwoord</label>
+                    <input type="password" name="password" id="password">
+                    <label id="passwordError" class="error"></label>
+                    <label id="generalError" class="error"></label>
+                    <button>Inloggen</button>
+                </form>
+                <div class="additional">
+                    <div>
+                        <a href="https://wmm.nl/nl/forgot-password">Wachtwoord vergeten?</a>
+                    </div>
+                    <div class="login-register">
+                        Heb je geen account?
+                        <a href="https://wmm.nl/nl/signup">Registreren</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+	        <div id="cookie-notification" class="cookie-banner">
+            <div class="cookie-banner-inner">
+                <div class="cookie-banner-info">
+                    <div class="cookie-title">Cookies op de website</div>
+                    <div class="cookie-text">Wij gebruiken functionele en analytische cookies voor website optimalisatie en statistieken.</div>
+                </div>
+                <div class="cookie-banner-close">
+                    <button id="closeCookie">Sluit melding</button>
+                </div>
+            </div>
+        </div>
+    </body></html>

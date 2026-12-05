@@ -1,0 +1,17 @@
+services:
+  app:
+    build: .
+    image: auto-apply:latest
+    container_name: auto-apply
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "8000:8000"   # reach it over Tailscale: http://<pi-tailscale-name>:8000
+    volumes:
+      - ./data:/srv/data
+      - ./config:/srv/config:ro
+    shm_size: "256m"   # Chromium needs shared memory
+    mem_limit: 700m    # Pi 3B+ has 1 GB; leave room for the OS
+    logging:
+      driver: json-file
+      options: { max-size: "5m", max-file: "3" }
