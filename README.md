@@ -45,7 +45,7 @@ curl -fsSL https://tailscale.com/install.sh | sh
 sudo tailscale up            # log in; install Tailscale on your phone/laptop too
 
 # 3. The app
-git clone <this repo> auto_apply_service && cd auto_apply_service
+git clone https://github.com/ChrisX21/auto_apply_service.git auto_apply_service && cd auto_apply_service
 cp .env.example .env && nano .env
 mkdir -p data config         # put profile.local.json in config/ (see config/profile.example.json)
 docker compose up -d --build # first build on a Pi 3B+ takes ~15-20 min
