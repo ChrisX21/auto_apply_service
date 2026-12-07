@@ -163,16 +163,65 @@ class MaaslandSource(Source):
         return await page.locator("a.account-name.login").count() == 0
 
     async def _login(self, page) -> None:  # noqa: ANN001
+        """Log in through the Vue login form.
+
+        The form posts in the background (submitLogin) and then redirects with JS, so we
+        wait for the POST response itself and verify the result on a fresh page load.
+        """
         if not self.credentials:
             raise ApplyError("no Maasland account configured (add it on the Accounts page)")
         user, password = self.credentials
-        await page.goto(LOGIN_URL, wait_until="domcontentloaded")
-        await page.locator("input[type=email], input[name=email]").first.fill(user)
-        await page.locator("input[type=password]").first.fill(password)
-        await page.locator("form button[type=submit]").first.click()
-        await page.wait_for_load_state("networkidle")
-        if not await self._is_logged_in(page):
-            raise ApplyError("Maasland login failed (wrong credentials, or a CAPTCHA/2FA step appeared)")
+        # networkidle: let Vue mount first, otherwise it resets the inputs to its empty model.
+        await page.goto(LOGIN_URL, wait_until="networkidle")
+        email = page.locator("#login-email, input[type=email]").first
+        pw = page.locator("#login-password, input[type=password]").first
+        await email.fill(user)
+        await pw.fill(password)
+        if await email.input_value() != user or not await pw.input_value():
+            raise ApplyError("login form did not accept input (page layout may have changed)")
+
+        submit = page.locator("form button[type=submit]").first
+        try:
+            async with page.expect_response(
+                lambda r: r.request.method == "POST" and "login" in r.url, timeout=20_000
+            ) as resp_info:
+                await submit.click(timeout=10_000)
+            resp = await resp_info.value
+        except Exception as e:  # noqa: BLE001
+            await self._save_debug(page)
+            raise ApplyError(f"login request was not sent ({type(e).__name__}); sign-in button may be disabled") from None
+
+        status = resp.status
+        detail = ""
+        if status >= 400:
+            try:
+                data = await resp.json()
+                detail = data.get("message") or json.dumps(data.get("errors") or data)[:200]
+            except Exception:  # noqa: BLE001
+                detail = (await resp.text())[:200]
+
+        await page.wait_for_timeout(2000)
+        await page.goto(BASE + "/en", wait_until="domcontentloaded")
+        if await self._is_logged_in(page):
+            return
+        await self._save_debug(page)
+        if status in (401, 403, 422):
+            raise ApplyError(f"Maasland rejected the login ({status}): {detail or 'wrong e-mail or password'}")
+        if status == 419:
+            raise ApplyError("Maasland login failed: session/CSRF token expired (419) - try again")
+        raise ApplyError(
+            f"Maasland login did not stick (login request returned {status}{': ' + detail if detail else ''}); "
+            "screenshot saved to data/sessions/maasland-login-failed.png"
+        )
+
+    @staticmethod
+    async def _save_debug(page) -> None:  # noqa: ANN001
+        from app.browser import session_file
+
+        try:
+            await page.screenshot(path=str(session_file("maasland-login-failed").with_suffix(".png")))
+        except Exception:  # noqa: BLE001
+            pass
 
     async def ensure_session(self) -> str:
         """Open the site, re-login if needed. Used by the keep-alive job and the dashboard test button."""
