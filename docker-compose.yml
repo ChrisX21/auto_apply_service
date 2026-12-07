@@ -6,7 +6,9 @@ services:
     restart: unless-stopped
     env_file: .env
     ports:
-      - "8000:8000"   # reach it over Tailscale: http://<pi-tailscale-name>:8000
+      # Only reachable from the Pi itself; exposed to your devices via `tailscale serve`
+      # (https://<pi-name>.<tailnet>.ts.net). Change to "8000:8000" to open it on the LAN.
+      - "127.0.0.1:8000:8000"
     volumes:
       - ./data:/srv/data
       - ./config:/srv/config:ro
