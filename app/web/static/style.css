@@ -41,3 +41,13 @@ label { display: block; margin: 8px 0 4px; font-size: 13px; color: var(--muted);
 pre { white-space: pre-wrap; background: var(--bg); padding: 10px; border-radius: 6px; font-size: 13px; }
 .filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; }
 .filters > * { width: auto; }
+.pi-strip { display: flex; flex-wrap: wrap; gap: 6px 22px; color: var(--fg); padding: 10px 16px; }
+.pi-strip:hover { text-decoration: none; border-color: var(--accent); }
+.bad { color: var(--bad); }
+.ok { color: var(--ok); }
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px; }
+.chart svg { width: 100%; height: 80px; display: block; background: var(--bg); border-radius: 6px; }
+.chart polyline { fill: none; stroke: var(--accent); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.chart .head { display: flex; justify-content: space-between; align-items: baseline; }
+.chart .head b { font-size: 20px; }
+.chart .foot { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 4px; }

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}System · Auto-apply{% endblock %}
+{% block content %}
+<meta http-equiv="refresh" content="60">
+{% set l = pi.latest %}
+<div class="grid">
+  <div class="card stat"><b>{{ "%.1f"|format(l.temp_c) if l.temp_c is not none else "?" }} °C</b><span>CPU temperature</span></div>
+  <div class="card stat"><b>{{ "%.0f"|format(l.cpu_pct) if l.cpu_pct is not none else "…" }}%</b>
+    <span>CPU · {{ pi.cpu_count }} cores{% if pi.cpu_freq_mhz %} @ {{ pi.cpu_freq_mhz }} MHz{% endif %}</span></div>
+  <div class="card stat"><b>{{ pi.mem_total_mb - pi.mem_available_mb }} / {{ pi.mem_total_mb }} MB</b>
+    <span>RAM used{% if pi.swap_total_mb %} · swap {{ pi.swap_used_mb }}/{{ pi.swap_total_mb }} MB{% endif %}</span></div>
+  <div class="card stat"><b>{{ "%.0f"|format(l.app_mem_mb) if l.app_mem_mb is not none else "?" }} MB</b><span>this app (limit 700 MB)</span></div>
+  <div class="card stat"><b>{% if pi.disk %}{{ pi.disk[0] }} / {{ pi.disk[1] }} GB{% else %}?{% endif %}</b><span>SD card used</span></div>
+  <div class="card stat"><b>{{ human(pi.uptime_s) }}</b><span>Pi uptime · app {{ human(pi.app_uptime_s) }}</span></div>
+</div>
+
+<div class="card">
+  <h3>Power &amp; throttling</h3>
+  {% if pi.throttled is none %}
+    <p class="muted">Not exposed by this kernel.</p>
+  {% elif not pi.throttled %}
+    <p class="ok">✓ No under-voltage or throttling since boot.</p>
+  {% else %}
+    <ul>{% for f in pi.throttled %}<li class="{{ 'bad' if 'now' in f else '' }}">{{ f }}</li>{% endfor %}</ul>
+    <p class="muted">"has occurred" flags are since boot. Under-voltage usually means a weak power supply or cable.</p>
+  {% endif %}
+  {% if pi.load %}<p class="muted">Load average: {{ pi.load|join(" · ") }} (1 / 5 / 15 min, {{ pi.cpu_count }} cores)</p>{% endif %}
+</div>
+
+<div class="card">
+  <div class="chart head">
+    <h3>Last {{ hours|int }} h</h3>
+    <span>{% for h in [1, 6, 24] %}<a href="?hours={{ h }}"{% if h == hours|int %} style="font-weight:700"{% endif %}>{{ h }}h</a>{% if not loop.last %} · {% endif %}{% endfor %}</span>
+  </div>
+  <p class="muted">One sample per minute, kept in memory ({{ samples }} so far{% if first %}, since app start{% endif %}). Page refreshes every minute.</p>
+  <div class="charts">
+    {% for c in charts %}
+    <div class="chart">
+      <div class="head"><span>{{ c.title }}</span>
+        <b>{% if c.now is not none %}{{ "%.1f"|format(c.now) }} {{ c.unit }}{% else %}–{% endif %}</b></div>
+      <svg viewBox="0 0 600 80" preserveAspectRatio="none">
+        {% if c.line %}<polyline points="{{ c.line }}"/>{% endif %}
+      </svg>
+      <div class="foot">
+        {% if c.min is not none %}
+        <span>min {{ "%.1f"|format(c.min) }} · avg {{ "%.1f"|format(c.avg) }} · max {{ "%.1f"|format(c.max) }}</span>
+        {% else %}<span>collecting…</span>{% endif %}
+        <span>scale {{ "%g"|format(c.lo) }}–{{ "%g"|format(c.hi|round(1)) }} {{ c.unit }}</span>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

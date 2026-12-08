@@ -5,7 +5,7 @@ from apscheduler.triggers.cron import CronTrigger
 from apscheduler.triggers.interval import IntervalTrigger
 from sqlalchemy import delete
 
-from app import settings_store
+from app import settings_store, sysmon
 from app.accounts import get_credentials, mark_status
 from app.config import get_config
 from app.db import Event, log_event, session_scope, utcnow
@@ -58,6 +58,8 @@ def start() -> AsyncIOScheduler:
     scheduler.add_job(keep_sessions_alive, IntervalTrigger(hours=12, jitter=600), id="sessions",
                       next_run_time=utcnow() + timedelta(minutes=2))
     scheduler.add_job(prune_events, CronTrigger(hour=4), id="prune")
+    scheduler.add_job(sysmon.sample_job, IntervalTrigger(seconds=60), id="sysmon",
+                      max_instances=1, coalesce=True, next_run_time=utcnow())
     scheduler.start()
     return scheduler
 

@@ -7,6 +7,17 @@
   <div class="card stat"><b>{{ stats.total }}</b><span>listings tracked</span></div>
 </div>
 
+{% set l = pi.latest %}
+<a class="card pi-strip" href="/system">
+  <span>🌡️ <b>{{ "%.0f"|format(l.temp_c) if l.temp_c is not none else "?" }} °C</b></span>
+  <span>CPU <b>{{ "%.0f"|format(l.cpu_pct) if l.cpu_pct is not none else "…" }}%</b></span>
+  <span>RAM <b>{{ "%.0f"|format(l.mem_used_pct) if l.mem_used_pct is not none else "?" }}%</b></span>
+  <span>App <b>{{ "%.0f"|format(l.app_mem_mb) if l.app_mem_mb is not none else "?" }} MB</b></span>
+  {% if pi.disk %}<span>Disk <b>{{ pi.disk[0] }}/{{ pi.disk[1] }} GB</b></span>{% endif %}
+  <span>Up <b>{{ human(pi.uptime_s) }}</b></span>
+  {% if pi.throttled %}<span class="bad">⚠️ {{ pi.throttled|join(", ") }}</span>{% endif %}
+</a>
+
 <div class="card">
   <h3>Waiting for you</h3>
   {% if pending %}

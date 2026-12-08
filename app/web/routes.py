@@ -10,7 +10,7 @@ from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import func, select
 
-from app import accounts, scheduler, settings_store
+from app import accounts, scheduler, settings_store, sysmon
 from app.config import get_config
 from app.db import Account, Application, Event, Listing, session_scope, utcnow
 from app.messages import render_message
@@ -80,7 +80,42 @@ def dashboard(request: Request):
             name: s.scalar(select(func.max(Listing.last_seen)).where(Listing.source == name)) for name in SOURCE_CLASSES
         }
     jobs = {j.id: j.next_run_time for j in (scheduler.scheduler.get_jobs() if scheduler.scheduler else [])}
-    return render(request, "dashboard.html", stats=stats, pending=pending, events=events, jobs=jobs, last_run=last_run)
+    return render(request, "dashboard.html", stats=stats, pending=pending, events=events, jobs=jobs, last_run=last_run,
+                  pi=sysmon.snapshot(str(get_config().data_dir)), human=sysmon.human_duration)
+
+
+CHARTS = [
+    # field, title, unit, fixed (lo, hi) or None for auto
+    ("temp_c", "Temperature", "°C", (30, 85)),
+    ("cpu_pct", "CPU", "%", (0, 100)),
+    ("mem_used_pct", "Memory used (whole Pi)", "%", (0, 100)),
+    ("app_mem_mb", "App memory (Python + Chromium)", "MB", None),
+    ("load1", "Load average (1 min)", "", None),
+]
+
+
+@router.get("/system", response_class=HTMLResponse)
+def system(request: Request, hours: float = 24):
+    hours = min(max(hours, 1), 24)
+    charts = []
+    for field, title, unit, bounds in CHARTS:
+        pts = sysmon.series(field, hours)
+        vals = [v for _, v in pts]
+        if bounds:
+            lo, hi = bounds
+        else:
+            lo, hi = 0, (max(vals) * 1.2 if vals else 1) or 1
+        charts.append({
+            "title": title, "unit": unit, "lo": lo, "hi": hi,
+            "line": sysmon.sparkline(pts, lo, hi),
+            "now": vals[-1] if vals else None,
+            "min": min(vals) if vals else None,
+            "max": max(vals) if vals else None,
+            "avg": sum(vals) / len(vals) if vals else None,
+        })
+    first = sysmon.history[0].ts if sysmon.history else None
+    return render(request, "system.html", pi=sysmon.snapshot(str(get_config().data_dir)), charts=charts,
+                  hours=hours, human=sysmon.human_duration, samples=len(sysmon.history), first=first)
 
 
 @router.get("/listings", response_class=HTMLResponse)
