@@ -22,6 +22,7 @@
   {% endif %}
   {% if flash %}<div class="banner info">{{ flash }}</div>{% endif %}
   {% block content %}{% endblock %}
+  <footer class="muted">version {{ cfg.app_version[:7] }}{% if not is_leader %} · standby instance (an update is in progress){% endif %}</footer>
 </main>
 </body>
 </html>

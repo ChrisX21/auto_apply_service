@@ -1,19 +1,52 @@
+# Blue/green deployment: two identical app services, only one normally running.
+# deploy/update.sh starts the idle colour with the new image, waits until it is healthy,
+# then stops the old one. Caddy always holds port 8000 and sends traffic to whichever app
+# is up, so the dashboard stays reachable during updates. Only the instance holding
+# data/leader.lock runs the scheduler and Telegram bot (see app/leader.py).
+#
+# First start:   docker compose up -d proxy app-blue
+# Updates:       automatic (deploy/update.sh, run by a systemd timer) - see README.
+
+x-app: &app
+  image: ${IMAGE:-ghcr.io/chrisx21/auto_apply_service:latest}
+  restart: unless-stopped
+  env_file: .env
+  volumes:
+    - ./data:/srv/data
+    - ./config:/srv/config:ro
+  shm_size: "256m"          # Chromium needs shared memory
+  mem_limit: 600m           # Pi 3B+ has 1 GB; two apps overlap briefly during an update
+  stop_grace_period: 90s    # lets a running application finish before the old container exits
+  healthcheck:
+    test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=4)"]
+    interval: 15s
+    timeout: 5s
+    retries: 3
+    start_period: 90s
+    start_interval: 3s
+  logging:
+    driver: json-file
+    options: { max-size: "5m", max-file: "3" }
+
 services:
-  app:
-    build: .
-    image: auto-apply:latest
-    container_name: auto-apply
+  proxy:
+    image: caddy:2-alpine
+    container_name: auto-apply-proxy
     restart: unless-stopped
-    env_file: .env
     ports:
-      # Only reachable from the Pi itself; exposed to your devices via `tailscale serve`
-      # (https://<pi-name>.<tailnet>.ts.net). Change to "8000:8000" to open it on the LAN.
+      # Only reachable from the Pi itself; exposed to your devices via `tailscale serve`.
       - "127.0.0.1:8000:8000"
     volumes:
-      - ./data:/srv/data
-      - ./config:/srv/config:ro
-    shm_size: "256m"   # Chromium needs shared memory
-    mem_limit: 700m    # Pi 3B+ has 1 GB; leave room for the OS
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+    mem_limit: 64m
     logging:
       driver: json-file
-      options: { max-size: "5m", max-file: "3" }
+      options: { max-size: "1m", max-file: "2" }
+
+  app-blue:
+    <<: *app
+    container_name: auto-apply-blue
+
+  app-green:
+    <<: *app
+    container_name: auto-apply-green

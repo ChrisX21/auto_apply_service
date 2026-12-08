@@ -8,6 +8,7 @@ from sqlalchemy import delete
 from app import settings_store, sysmon
 from app.accounts import get_credentials, mark_status
 from app.config import get_config
+from app.inflight import tracked
 from app.db import Event, log_event, session_scope, utcnow
 from app.pipeline import run_source
 from app.report import send_daily_report
@@ -17,6 +18,7 @@ from app.sources.base import make_client
 scheduler: AsyncIOScheduler | None = None
 
 
+@tracked
 async def keep_sessions_alive() -> None:
     """Re-login to account-based sites before sessions expire, so applying is instant."""
     for name, cls in SOURCE_CLASSES.items():
@@ -67,6 +69,10 @@ def start() -> AsyncIOScheduler:
 def restart() -> None:
     """Re-read settings (interval, sources, report time) after they change on the dashboard."""
     global scheduler
+    from app import leader
+
+    if not leader.is_leader():  # standby container during a deploy: the leader re-reads on takeover
+        return
     if scheduler:
         scheduler.shutdown(wait=False)
     start()

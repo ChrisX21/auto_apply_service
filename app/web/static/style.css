@@ -51,3 +51,4 @@ pre { white-space: pre-wrap; background: var(--bg); padding: 10px; border-radius
 .chart .head { display: flex; justify-content: space-between; align-items: baseline; }
 .chart .head b { font-size: 20px; }
 .chart .foot { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 4px; }
+footer { font-size: 12px; text-align: center; padding: 8px 0 16px; }

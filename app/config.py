@@ -26,6 +26,9 @@ class Config(BaseSettings):
     dashboard_password: str = ""
     port: int = 8000
 
+    # Set by the Docker build (git commit). Shown on the dashboard and in /healthz.
+    app_version: str = "dev"
+
     # Fernet key for credentials at rest. Generated into data/secret.key if empty.
     secret_key: str = ""
 

@@ -9,7 +9,7 @@
     <span>CPU · {{ pi.cpu_count }} cores{% if pi.cpu_freq_mhz %} @ {{ pi.cpu_freq_mhz }} MHz{% endif %}</span></div>
   <div class="card stat"><b>{{ pi.mem_total_mb - pi.mem_available_mb }} / {{ pi.mem_total_mb }} MB</b>
     <span>RAM used{% if pi.swap_total_mb %} · swap {{ pi.swap_used_mb }}/{{ pi.swap_total_mb }} MB{% endif %}</span></div>
-  <div class="card stat"><b>{{ "%.0f"|format(l.app_mem_mb) if l.app_mem_mb is not none else "?" }} MB</b><span>this app (limit 700 MB)</span></div>
+  <div class="card stat"><b>{{ "%.0f"|format(l.app_mem_mb) if l.app_mem_mb is not none else "?" }} MB</b><span>this app (limit 600 MB)</span></div>
   <div class="card stat"><b>{% if pi.disk %}{{ pi.disk[0] }} / {{ pi.disk[1] }} GB{% else %}?{% endif %}</b><span>SD card used</span></div>
   <div class="card stat"><b>{{ human(pi.uptime_s) }}</b><span>Pi uptime · app {{ human(pi.app_uptime_s) }}</span></div>
 </div>

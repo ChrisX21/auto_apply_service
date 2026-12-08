@@ -5,14 +5,14 @@ from datetime import timedelta
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
-from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import func, select
 
-from app import accounts, scheduler, settings_store, sysmon
+from app import accounts, inflight, leader, scheduler, settings_store, sysmon
 from app.config import get_config
-from app.db import Account, Application, Event, Listing, session_scope, utcnow
+from app.db import Account, Application, Event, Listing, Setting, session_scope, utcnow
 from app.messages import render_message
 from app.notify import telegram
 from app.pipeline import (
@@ -39,10 +39,21 @@ def auth(creds: HTTPBasicCredentials | None = Depends(security)) -> None:
 
 
 router = APIRouter(dependencies=[Depends(auth)])
+public_router = APIRouter()
+
+
+@public_router.get("/healthz")
+def healthz() -> JSONResponse:
+    """Unauthenticated liveness check for Docker, the proxy and the deploy script."""
+    with session_scope() as s:
+        s.scalar(select(func.count(Setting.key)))  # the database is reachable
+    return JSONResponse({"ok": True, "leader": leader.is_leader(), "busy": inflight.busy(),
+                         "version": get_config().app_version})
 
 
 def render(request: Request, name: str, **ctx) -> HTMLResponse:
-    ctx.update(request=request, cfg=get_config(), sources=SOURCE_CLASSES, flash=request.query_params.get("msg"))
+    ctx.update(request=request, cfg=get_config(), sources=SOURCE_CLASSES, flash=request.query_params.get("msg"),
+               is_leader=leader.is_leader())
     return templates.TemplateResponse(request, name, ctx)
 
 

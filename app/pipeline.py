@@ -11,6 +11,7 @@ from app import settings_store
 from app.config import get_config
 from app.criteria import evaluate
 from app.db import Application, Listing, log_event, session_scope, utcnow
+from app.inflight import tracked
 from app.geo import canonical_neighbourhood, resolve
 from app.messages import applicant_from_profile, profile_is_complete, render_message
 from app.notify import telegram
@@ -45,6 +46,7 @@ def _norm_addr(street: str | None, number: str | None) -> str | None:
     return key or None
 
 
+@tracked
 async def run_source(name: str) -> dict:
     """Run one scrape cycle for a source. Returns counters for the dashboard."""
     lock = _source_locks.setdefault(name, asyncio.Lock())
@@ -238,6 +240,7 @@ async def _act(listing_id: int, decision: str, concerns: list[str], source) -> N
         s.get(Application, app_id).telegram_message_id = mid
 
 
+@tracked
 async def execute_application(app_id: int) -> str:
     cfg = get_config()
     profile = settings_store.get("profile")

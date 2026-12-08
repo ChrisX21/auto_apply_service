@@ -5,8 +5,10 @@ housing sites, scores every new listing against your criteria, applies automatic
 site allows it, and asks you on Telegram when it needs a decision. A small web dashboard
 shows what is going on, including the Pi's own health.
 
-Everything runs in **one Docker container** and only makes **outgoing** connections, so it
-works behind a router you can't configure (no port forwarding, no public IP).
+Everything runs in **one app container** (plus a tiny proxy for zero-downtime updates) and only
+makes **outgoing** connections, so it works behind a router you can't configure (no port
+forwarding, no public IP). Every push to `master` is tested, built by GitHub Actions and
+rolled out to the Pi automatically.
 
 ---
 
@@ -20,6 +22,7 @@ works behind a router you can't configure (no port forwarding, no public IP).
 - [Remote access with Tailscale](#remote-access-with-tailscale)
 - [Using it](#using-it)
 - [Going live](#going-live)
+- [Continuous deployment](#continuous-deployment)
 - [Operations](#operations)
 - [Security and privacy](#security-and-privacy)
 - [Development](#development)
@@ -78,7 +81,8 @@ asks first.
 
 ## Architecture
 
-There is a single container (`auto-apply`) running one Python process:
+The app is one Python process in one container (`auto-apply-blue` or `auto-apply-green`, see
+[Continuous deployment](#continuous-deployment)), behind a small Caddy proxy (`auto-apply-proxy`):
 
 | Part | Technology |
 |---|---|
@@ -90,6 +94,8 @@ There is a single container (`auto-apply`) running one Python process:
 | Pararius alerts | IMAP |
 | Geocoding | [PDOK Locatieserver](https://api.pdok.nl/) (public Dutch government API) |
 | System metrics | `/proc` and `/sys`, read directly, no extra packages |
+| Reverse proxy | Caddy: holds port 8000 and routes to whichever app container is healthy |
+| CI/CD | GitHub Actions → GHCR image (arm64) → systemd timer on the Pi pulls it and swaps blue/green |
 
 There's no separate database server, Redis, or message queue. On a 1 GB Pi 3B+, those would
 use memory without adding anything at this scale.
@@ -99,6 +105,7 @@ use memory without adding anything at this scale.
 ```
 data/                     ← back this up; it's the only thing you can't rebuild
   app.db                  SQLite database (listings, applications, settings, events)
+  leader.lock             which container currently runs the scheduler / Telegram bot
   secret.key              encryption key for stored site passwords (auto-generated, mode 600)
   sessions/<source>.json  saved browser sessions for sites that need a login
 config/
@@ -110,7 +117,9 @@ config/
 
 ```
 app/
-  main.py            FastAPI app, starts the scheduler and Telegram poller
+  main.py            FastAPI app; once it holds the leader lock, starts the scheduler and Telegram poller
+  leader.py          single-leader lock for blue/green handover
+  inflight.py        tracks running jobs so a deploy never cuts off an application
   config.py          settings from environment / .env
   db.py              SQLAlchemy models
   pipeline.py        scrape → enrich → score → decide → act
@@ -124,6 +133,11 @@ app/
   sources/           one module per site (search, enrich, apply)
   notify/            Telegram and e-mail
   web/               dashboard routes, templates, CSS
+deploy/
+  update.sh          pull-based blue/green deploy (run by a systemd timer)
+  install.sh         installs that timer
+  Caddyfile          proxy config
+.github/workflows/ci.yml   tests → arm64 image → GHCR
 config/profile.example.json
 tests/               parser tests against saved (anonymised) pages, scoring tests
 ```
@@ -143,7 +157,8 @@ tests/               parser tests against saved (anonymised) pages, scoring test
 
 ### 1. Swap (Pi 3B+ only)
 
-1 GB of RAM isn't enough to build the image. Add swap first:
+The image is built by GitHub, so the Pi doesn't need to compile anything, but some swap
+still helps a 1 GB Pi during the brief moment two app containers overlap in an update:
 
 ```bash
 sudo sed -i 's/^CONF_SWAPSIZE=.*/CONF_SWAPSIZE=1024/' /etc/dphys-swapfile
@@ -165,22 +180,23 @@ cd auto_apply_service
 cp .env.example .env && nano .env              # see Configuration below
 mkdir -p data config
 cp config/profile.example.json config/profile.local.json && nano config/profile.local.json
-docker compose up -d --build                   # first build on a Pi 3B+ takes ~15-20 min
+deploy/update.sh                               # pulls the image, starts the proxy + app
+sudo deploy/install.sh                         # automatic updates from now on
 ```
 
 Check that it's running:
 
 ```bash
-docker ps                          # auto-apply should be "Up"
-docker compose logs -f --tail 50   # Ctrl+C to stop following
+docker ps                                        # auto-apply-proxy and auto-apply-blue "Up (healthy)"
+docker logs -f --tail 50 auto-apply-blue         # Ctrl+C to stop following
 ```
 
 ### 4. Optional: enable memory limits
 
 If `docker compose up` warns that the kernel doesn't support memory limits, add
 `cgroup_enable=memory cgroup_memory=1` to the end of the single line in
-`/boot/firmware/cmdline.txt`, then reboot. Without this, the 700 MB limit in
-`docker-compose.yml` is ignored. The app still works either way.
+`/boot/firmware/cmdline.txt`, then reboot. Without this, the memory limits in
+`docker-compose.yml` are ignored. The app still works either way.
 
 ---
 
@@ -198,7 +214,7 @@ If `docker compose up` warns that the kernel doesn't support memory limits, add
 | `SMTP_*`, `REPORT_EMAIL_TO` | Optional e-mail copy of the daily report |
 | `IMAP_*` | Mailbox that receives Pararius alerts |
 
-After changing `.env`, run `docker compose up -d` to apply it.
+After changing `.env`, run `deploy/update.sh --force` to apply it without downtime.
 
 ### Applicant profile
 
@@ -211,7 +227,7 @@ database. After that, edit it on the **Settings** page. The message template is 
 1. Message **@BotFather**, send `/newbot`, and put the token in `TELEGRAM_BOT_TOKEN`.
 2. Send your new bot any message, then open
    `https://api.telegram.org/bot<TOKEN>/getUpdates` and copy `"chat":{"id": …}` into `TELEGRAM_CHAT_ID`.
-3. Run `docker compose up -d`, then press **Test Telegram** on the dashboard.
+3. Run `deploy/update.sh --force`, then press **Test Telegram** on the dashboard.
 
 The bot only responds in the configured chat. Commands:
 
@@ -283,11 +299,70 @@ every 6 hours per problem). Chart history is kept in memory, so it starts fresh 
 
 1. Leave `DRY_RUN=true` for a few days. Automatic applications show up as "🧪 would apply" on Telegram and as `dry_run` on the Applications page.
 2. Check that the decisions make sense. Adjust the scores and thresholds on the Settings page.
-3. Set `DRY_RUN=false` in `.env` and run `docker compose up -d`.
+3. Set `DRY_RUN=false` in `.env` and run `deploy/update.sh --force`.
 4. Watch the first real application from each automatic source. Look at the Applications page, and check your account on the site.
 
 > The Maasland respond step after login is matched by button label. Watch the first live
 > Maasland application. If its status shows an error or "no explicit confirmation", check the site.
+
+---
+
+## Continuous deployment
+
+```
+git push (master)
+  └─ GitHub Actions: pytest ──▶ build arm64 image on a native ARM runner ──▶ ghcr.io/chrisx21/auto_apply_service:latest
+                                                                                   │
+Pi (systemd timer, every 2 min): deploy/update.sh  ◀── pulls (outgoing only) ──────┘
+  1. git fast-forward (compose file, Caddyfile, scripts)
+  2. new image? start it as the idle colour (blue ↔ green) next to the running one
+  3. wait for its health check (/healthz)  ── fails? ──▶ remove it, keep the old one, Telegram alert
+  4. stop the old colour gracefully: no new jobs, running scrapes/applications finish (≤ 90 s)
+  5. the new container takes over the leader lock → scheduler + Telegram bot; "🚀 Updated" message
+```
+
+- **No downtime.** The dashboard stays up throughout: Caddy sends requests to whichever container is healthy. (Tested: 0 failed requests over several swaps.)
+- **One active worker.** Both containers serve the dashboard during the overlap, but only the one holding `data/leader.lock` scrapes, applies and talks to Telegram. The lock is released by the kernel when the old process exits, even if it crashes.
+- **Failed releases don't go live.** A build that fails its tests isn't published. An image that doesn't become healthy is removed, and that image is skipped on later runs until a new one is pushed.
+- **No inbound access.** The Pi polls GitHub; nothing needs to reach the Pi.
+- The dashboard footer shows the running version (git commit).
+
+### One-time setup
+
+1. Push to `master` once and wait for the **CI/CD** workflow under the repository's **Actions** tab to go green.
+2. Make the image public so the Pi can pull it without credentials: on GitHub, go to your profile → **Packages** → `auto_apply_service` → **Package settings** → **Change visibility** → Public. The image contains no secrets (`.env`, `data/` and `config/` are excluded from the build).
+3. On the Pi: `sudo deploy/install.sh`.
+
+### Day to day
+
+```bash
+journalctl -u auto-apply-update -f          # watch deployments
+systemctl list-timers auto-apply-update     # next check
+deploy/update.sh --force                    # redeploy now (e.g. after editing .env)
+```
+
+**Rollback:** the previous container is kept (stopped) after each update:
+
+```bash
+docker ps -a --filter name=auto-apply        # see which colour is stopped
+docker compose start app-blue && docker compose stop app-green   # (or the other way round)
+```
+
+The timer would roll forward again on the next run, so pause it while you investigate
+(`sudo systemctl stop auto-apply-update.timer`) and push a fix (or `git revert`) to `master`.
+
+### Migrating from the single-container setup
+
+Earlier versions ran one container called `auto-apply` built on the Pi. To switch (about a
+minute of downtime, once):
+
+```bash
+cd ~/auto_apply_service
+docker compose down              # stops the old auto-apply container (data/ is kept)
+git pull
+deploy/update.sh                 # pulls the image, starts proxy + app-blue
+sudo deploy/install.sh
+```
 
 ---
 
@@ -298,28 +373,24 @@ every 6 hours per problem). Chart history is kept in memory, so it starts fresh 
 Nothing extra is needed:
 - The Pi boots on its own when power comes back.
 - Docker is enabled at boot by the install script.
-- The container has `restart: unless-stopped`.
+- The proxy and the active app container have `restart: unless-stopped`. The inactive colour stays stopped.
+- The update timer runs 1 minute after boot.
 - Tailscale and the `serve` config persist too.
 
 To check:
 
 ```bash
-systemctl is-enabled docker containerd tailscaled                  # enabled ×3
-docker inspect -f '{{.HostConfig.RestartPolicy.Name}}' auto-apply  # unless-stopped
+systemctl is-enabled docker containerd tailscaled auto-apply-update.timer   # enabled ×4
+docker ps --filter name=auto-apply                                         # proxy + one app colour
 ```
 
-Note: after `docker compose stop`, the container stays stopped across reboots until you
-start it again. After `docker compose down`, it's removed until `docker compose up -d`.
+Note: a container you stop by hand stays stopped across reboots. The update timer starts
+`app-blue` again if no app container is running at all.
 
 ### Update
 
-```bash
-cd ~/auto_apply_service
-git pull
-docker compose up -d --build
-```
-
-Data in `data/` is kept, and missing database tables are created on start.
+Automatic: push to `master` (see [Continuous deployment](#continuous-deployment)). Data in
+`data/` is kept, and missing database tables are created on start.
 
 ### Backup
 
@@ -337,9 +408,9 @@ page for under-voltage) and regular backups are the best protection.
 ### Useful commands
 
 ```bash
-docker compose logs -f --tail 100     # live logs
-docker compose restart                # restart the app
-docker stats auto-apply               # live CPU / memory of the container
+docker compose logs -f --tail 100 app-blue app-green   # live logs (whichever is running)
+deploy/update.sh --force              # restart the app without downtime
+docker stats                          # live CPU / memory of the containers
 sqlite3 data/app.db '.tables'         # look at the database (apt install sqlite3)
 ```
 
@@ -352,6 +423,7 @@ sqlite3 data/app.db '.tables'         # look at the database (apt install sqlite
 - **Site passwords** are encrypted at rest (Fernet). The key is in `data/secret.key` or `SECRET_KEY`.
 - **The Telegram bot** ignores every chat except `TELEGRAM_CHAT_ID`.
 - **The container** runs as an unprivileged user (uid 1000).
+- **CI** only publishes images from `master`, never from pull requests. The workflow token can only write packages. `/healthz` is the only page without a login, and it only returns ok/leader/version.
 - **Never commit** your bot token, chat ID, e-mail credentials, profile, or anything from `data/`. If a token leaks, revoke it with `/revoke` in @BotFather and update `.env`.
 - The service respects anti-bot protections and applies at a human pace (a few checks per site per interval, with a daily cap on automatic applications).
 
@@ -365,6 +437,12 @@ python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
 .venv/bin/pytest
 DATA_DIR=./data .venv/bin/python -m app.main     # http://localhost:8000
 ```
+
+To test an image locally, build it under the same tag the compose file uses:
+`docker build -t ghcr.io/chrisx21/auto_apply_service:latest .`. Note: on macOS keep the
+data on a named volume when running two app containers at once. SQLite's shared memory
+doesn't work across Docker Desktop's file sharing. (On the Pi, the bind mount is a normal
+Linux filesystem and works fine.)
 
 The System page shows "?" on machines without the Pi's `/proc` and `/sys` files (e.g. macOS).
 That is expected.
@@ -382,10 +460,12 @@ copy of a real page under `tests/fixtures/` (with personal data removed) and a p
 
 | Problem | Fix |
 |---|---|
-| Build fails with `libatomic.so.1` missing | Pull the latest version. The Dockerfile installs `libatomic1`. |
-| Build is killed or freezes | Not enough memory. Add swap (step 1). |
+| `update.sh`: could not pull the image | Make the GHCR package public (see [One-time setup](#one-time-setup)), and check the Actions run succeeded. |
+| A push didn't deploy | Check the Actions tab (tests must pass), then `journalctl -u auto-apply-update -n 50` on the Pi. |
+| "Update failed its health check" | The old version is still running. Check the logs in the journal, then fix and push. `--force` retries the same image. |
+| `update.sh`: local changes prevent fast-forward | Someone edited tracked files on the Pi: `git status`, then `git stash` or `git checkout .` |
 | Dashboard asks for a login | That's `DASHBOARD_USER` / `DASHBOARD_PASSWORD` from `.env`. |
-| Dashboard not reachable | Check `tailscale status`, `tailscale serve status`, and `docker ps` on the Pi. |
+| Dashboard not reachable | Check `tailscale status`, `tailscale serve status`, and `docker ps` on the Pi (proxy + one app container). |
 | No Telegram messages | Press **Test Telegram**. Check the token and chat ID, and that you've messaged the bot at least once. |
 | Login to a site fails | Press **Test login** on Accounts. A screenshot of the failed attempt is saved in `data/sessions/`. |
 | Pi throttling / under-voltage | See the System page. Use a proper 5.1 V / 2.5 A supply and some airflow. |
